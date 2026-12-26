@@ -1,0 +1,6 @@
+{
+  "name": "Recap Hood & Wallpaper",
+  "description": "Premium Black AMOLED wallpaper gallery with Google Sign-In, favorites, downloads, categories, AdMob-ready controls, and a secure role-verified admin panel powered by Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

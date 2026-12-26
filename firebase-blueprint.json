@@ -1,0 +1,178 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Authenticated user profile stored with role and access controls.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "email": { "type": "string", "format": "email", "description": "User email address (PII)." },
+        "photoUrl": { "type": "string", "description": "Optional HTTPS avatar URL." },
+        "role": { "type": "string", "enum": ["user", "admin"], "description": "Display role; trusted authorization lives in /admins/{uid}." },
+        "accessStatus": { "type": "string", "enum": ["active", "suspended"], "description": "Account access state managed by admins." },
+        "emailVerified": { "type": "boolean", "description": "Mirrors Firebase Auth email verification status." },
+        "downloadCount": { "type": "integer", "description": "Total wallpapers downloaded by this user." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "email", "role", "accessStatus", "emailVerified", "downloadCount", "createdAt", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "Admin Role",
+      "description": "Trusted server-verified administrator registry entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Admin UID matching document ID." },
+        "email": { "type": "string", "format": "email", "description": "Admin email address." },
+        "label": { "type": "string", "description": "Role label such as owner or moderator." },
+        "grantedBy": { "type": "string", "description": "UID of admin who granted this role." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "email", "label", "grantedBy", "createdAt"]
+    },
+    "Category": {
+      "title": "Wallpaper Category",
+      "description": "Curated wallpaper category shown across User and Admin apps.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "slug": { "type": "string" },
+        "description": { "type": "string" },
+        "coverUrl": { "type": "string" },
+        "coverResKey": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "description", "coverUrl", "coverResKey", "sortOrder", "active", "createdAt", "updatedAt"]
+    },
+    "Wallpaper": {
+      "title": "Wallpaper",
+      "description": "Wallpaper metadata and media reference.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "categoryName": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "assetId": { "type": "string" },
+        "resKey": { "type": "string" },
+        "resolution": { "type": "string" },
+        "aspectRatio": { "type": "string" },
+        "tags": { "type": "array" },
+        "featured": { "type": "boolean" },
+        "trending": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["published", "draft"] },
+        "uploadedBy": { "type": "string" },
+        "viewsCount": { "type": "integer" },
+        "downloadsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "categoryId", "categoryName", "imageUrl", "thumbnailUrl", "assetId", "resKey", "resolution", "aspectRatio", "tags", "featured", "trending", "status", "uploadedBy", "viewsCount", "downloadsCount", "createdAt", "updatedAt"]
+    },
+    "WallpaperAsset": {
+      "title": "Wallpaper Asset",
+      "description": "Compressed image payload for Photo Picker uploads when Firebase Storage is not yet configured.",
+      "type": "object",
+      "properties": {
+        "base64Data": { "type": "string" },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp"] },
+        "width": { "type": "integer" },
+        "height": { "type": "integer" },
+        "byteSize": { "type": "integer" },
+        "uploadedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["base64Data", "mimeType", "width", "height", "byteSize", "uploadedBy", "createdAt"]
+    },
+    "Favorite": {
+      "title": "Favorite Wallpaper",
+      "description": "User-scoped favorite wallpaper reference.",
+      "type": "object",
+      "properties": {
+        "wallpaperId": { "type": "string" },
+        "title": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "categoryName": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "assetId": { "type": "string" },
+        "resKey": { "type": "string" },
+        "resolution": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["wallpaperId", "title", "categoryId", "categoryName", "imageUrl", "assetId", "resKey", "resolution", "createdAt"]
+    },
+    "Banner": {
+      "title": "Home Screen Banner",
+      "description": "Featured promotional banner managed from the Admin Panel.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "assetId": { "type": "string" },
+        "resKey": { "type": "string" },
+        "ctaLabel": { "type": "string" },
+        "targetCategoryId": { "type": "string" },
+        "targetWallpaperId": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subtitle", "imageUrl", "assetId", "resKey", "ctaLabel", "targetCategoryId", "targetWallpaperId", "sortOrder", "active", "createdAt", "updatedAt"]
+    },
+    "DownloadRecord": {
+      "title": "Download Record",
+      "description": "Immutable record tracking real wallpaper downloads and apply actions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "wallpaperId": { "type": "string" },
+        "wallpaperTitle": { "type": "string" },
+        "categoryName": { "type": "string" },
+        "actionType": { "type": "string", "enum": ["download", "set_home", "set_lock", "set_both"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "wallpaperId", "wallpaperTitle", "categoryName", "actionType", "createdAt"]
+    },
+    "AppSettings": {
+      "title": "App Settings",
+      "description": "Global application and AdMob placement settings controlled by authorized admins.",
+      "type": "object",
+      "properties": {
+        "appTagline": { "type": "string" },
+        "maintenanceMode": { "type": "boolean" },
+        "featuredSectionTitle": { "type": "string" },
+        "trendingSectionTitle": { "type": "string" },
+        "allowHighResDownloads": { "type": "boolean" },
+        "bannerAdsEnabled": { "type": "boolean" },
+        "bannerAdUnitId": { "type": "string" },
+        "interstitialAdsEnabled": { "type": "boolean" },
+        "interstitialAdUnitId": { "type": "string" },
+        "interstitialIntervalDownloads": { "type": "integer" },
+        "rewardedAdsEnabled": { "type": "boolean" },
+        "rewardedAdUnitId": { "type": "string" },
+        "admobAppId": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["appTagline", "maintenanceMode", "featuredSectionTitle", "trendingSectionTitle", "allowHighResDownloads", "bannerAdsEnabled", "bannerAdUnitId", "interstitialAdsEnabled", "interstitialAdUnitId", "interstitialIntervalDownloads", "rewardedAdsEnabled", "rewardedAdUnitId", "admobAppId", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "UserProfile", "description": "User profiles isolated to owner and admins." },
+    "/users/{userId}/favorites/{wallpaperId}": { "schema": "Favorite", "description": "Per-user favorite wallpapers." },
+    "/admins/{adminUid}": { "schema": "AdminRole", "description": "Trusted admin role documents." },
+    "/categories/{categoryId}": { "schema": "Category", "description": "Wallpaper categories." },
+    "/wallpapers/{wallpaperId}": { "schema": "Wallpaper", "description": "Published and draft wallpapers." },
+    "/wallpaper_assets/{assetId}": { "schema": "WallpaperAsset", "description": "Admin-uploaded compressed wallpaper image payloads." },
+    "/banners/{bannerId}": { "schema": "Banner", "description": "Home screen hero banners." },
+    "/downloads/{downloadId}": { "schema": "DownloadRecord", "description": "Real download and apply analytics records." },
+    "/app_settings/{settingId}": { "schema": "AppSettings", "description": "Global app and AdMob configuration." }
+  }
+}
